@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { FileDown, RotateCcw, Search } from "lucide-react";
 import { formatPKR } from "@/lib/installment/money";
 import { StatusBadge } from "@/components/StatusBadge";
+import { WhatsAppReceiptButton } from "@/components/WhatsAppReceiptButton";
 import type { Employee, InstallmentPayment } from "@/lib/types/installment";
 
 export default function PaymentHistoryPage() {
@@ -164,6 +165,7 @@ export default function PaymentHistoryPage() {
                       </td>
                       <td className="px-4 py-3"><StatusBadge status={p.status} /></td>
                       <td className="px-4 py-3 text-right whitespace-nowrap space-x-3">
+                        <WhatsAppReceiptButton paymentId={p.id} />
                         <a
                           href={`/api/payments/${p.id}/receipt`}
                           target="_blank"

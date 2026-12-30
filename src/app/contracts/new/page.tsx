@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { CheckCircle2, FileDown, FilePlus2, ShieldAlert } from "lucide-react";
 import { calculateInstallmentPlan, getTodayKarachiISO } from "@/lib/installment/calculator";
 import { formatPKR } from "@/lib/installment/money";
+import { WhatsAppStatusCard } from "@/components/WhatsAppReceiptButton";
 import {
   DEFAULT_DOWN_PAYMENT_PCT,
   SUPPORTED_DURATIONS,
@@ -13,6 +14,7 @@ import {
   type PaymentMethod,
   type Product,
   type SupportedDuration,
+  type WhatsAppReceiptResult,
 } from "@/lib/types/installment";
 
 interface CreatedContractResponse {
@@ -22,6 +24,7 @@ interface CreatedContractResponse {
   down_payment_receipt_number?: string | null;
   down_payment_amount: string;
   financed_amount: string;
+  whatsapp?: WhatsAppReceiptResult | null;
 }
 
 export default function NewContractPage() {
@@ -164,6 +167,7 @@ export default function NewContractPage() {
             </div>
           </div>
         </div>
+        <WhatsAppStatusCard whatsapp={created.whatsapp} />
         <div className="flex flex-wrap gap-3">
           <a
             href={`/api/contracts/${created.contract_id}/pdf`}

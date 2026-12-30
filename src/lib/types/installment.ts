@@ -210,6 +210,47 @@ export interface AuditLog {
   created_at: string;
 }
 
+export type WhatsAppMessageType =
+  | "down_payment_receipt"
+  | "installment_receipt"
+  | "advance_receipt"
+  | "settlement_receipt"
+  | "reversal_notice"
+  | "refund_notice";
+
+export type WhatsAppProvider = "meta_cloud_api" | "wa_me_link";
+
+export type WhatsAppDeliveryStatus = "sent" | "failed" | "manual_link_ready";
+
+export interface WhatsAppNotification {
+  id: string;
+  payment_id: string;
+  contract_id: string;
+  customer_id: string;
+  recipient_phone: string;
+  message_type: WhatsAppMessageType;
+  message_body: string;
+  provider: WhatsAppProvider;
+  provider_message_id: string | null;
+  status: WhatsAppDeliveryStatus;
+  error_message: string | null;
+  sent_by_employee_id: string | null;
+  sent_at: string | null;
+  created_at: string;
+}
+
+export interface WhatsAppReceiptResult {
+  notificationId: string | null;
+  status: WhatsAppDeliveryStatus;
+  provider: WhatsAppProvider;
+  recipientPhone: string;
+  messageType: WhatsAppMessageType;
+  messageBody: string;
+  whatsappUrl: string;
+  providerMessageId: string | null;
+  error: string | null;
+}
+
 export interface CalculatedScheduleItem {
   installmentNumber: number;
   dueDate: string;

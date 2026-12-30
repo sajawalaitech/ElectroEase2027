@@ -6,11 +6,13 @@ import { useSearchParams } from "next/navigation";
 import { CheckCircle2, FileDown, ShieldCheck } from "lucide-react";
 import { calculateEarlySettlementQuote } from "@/lib/installment/calculator";
 import { formatPKR } from "@/lib/installment/money";
+import { WhatsAppStatusCard } from "@/components/WhatsAppReceiptButton";
 import type {
   ContractDetail,
   Employee,
   InstallmentContract,
   PaymentMethod,
+  WhatsAppReceiptResult,
 } from "@/lib/types/installment";
 
 function EarlySettlementInner() {
@@ -36,6 +38,7 @@ function EarlySettlementInner() {
     payment_id: string;
     receipt_number: string;
     settled_amount: string;
+    whatsapp?: WhatsAppReceiptResult | null;
   } | null>(null);
 
   useEffect(() => {
@@ -124,6 +127,7 @@ function EarlySettlementInner() {
             {formatPKR(result.settled_amount)}
           </span>
         </div>
+        <WhatsAppStatusCard whatsapp={result.whatsapp} />
         <div className="flex flex-wrap gap-3">
           <a
             href={`/api/payments/${result.payment_id}/receipt`}

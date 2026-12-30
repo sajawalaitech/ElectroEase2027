@@ -7,11 +7,13 @@ import { CheckCircle2, FileDown, HandCoins } from "lucide-react";
 import { previewPaymentAllocation } from "@/lib/installment/calculator";
 import { formatPKR } from "@/lib/installment/money";
 import { StatusBadge } from "@/components/StatusBadge";
+import { WhatsAppStatusCard } from "@/components/WhatsAppReceiptButton";
 import type {
   ContractDetail,
   Employee,
   InstallmentContract,
   PaymentMethod,
+  WhatsAppReceiptResult,
 } from "@/lib/types/installment";
 
 function CollectPaymentInner() {
@@ -38,6 +40,7 @@ function CollectPaymentInner() {
     amount: string;
     remaining_balance: string;
     payment_type: string;
+    whatsapp?: WhatsAppReceiptResult | null;
   } | null>(null);
 
   useEffect(() => {
@@ -139,6 +142,7 @@ function CollectPaymentInner() {
             <div className="font-bold text-slate-900 tabular-nums">{formatPKR(receipt.remaining_balance)}</div>
           </div>
         </div>
+        <WhatsAppStatusCard whatsapp={receipt.whatsapp} />
         <div className="flex flex-wrap gap-3">
           <a
             href={`/api/payments/${receipt.payment_id}/receipt`}

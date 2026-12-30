@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { formatPKR } from "@/lib/installment/money";
 import { StatusBadge } from "@/components/StatusBadge";
+import { WhatsAppReceiptButton } from "@/components/WhatsAppReceiptButton";
 import type { ContractDetail, Employee } from "@/lib/types/installment";
 
 export default function ContractDetailPage() {
@@ -266,7 +267,8 @@ export default function ContractDetailPage() {
                     {formatPKR(p.amount)}
                   </td>
                   <td className="px-4 py-2.5"><StatusBadge status={p.status} /></td>
-                  <td className="px-4 py-2.5 text-right">
+                  <td className="px-4 py-2.5 text-right whitespace-nowrap space-x-3">
+                    <WhatsAppReceiptButton paymentId={p.id} />
                     <a
                       href={`/api/payments/${p.id}/receipt`}
                       target="_blank"

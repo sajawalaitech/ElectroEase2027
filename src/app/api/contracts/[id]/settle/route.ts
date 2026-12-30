@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { settleContractEarly } from "@/lib/services/installment-service";
 import { earlySettlementSchema } from "@/lib/validation/schemas";
 import { handleApiError } from "@/lib/api/http";
+import { tryAutoSendPaymentWhatsApp } from "@/lib/whatsapp/service";
 
 export async function POST(
   request: Request,
@@ -11,8 +12,12 @@ export async function POST(
     const { id } = await context.params;
     const body = await request.json();
     const parsed = earlySettlementSchema.parse(body);
-    const data = await settleContractEarly(id, parsed);
-    return NextResponse.json({ data });
+    const data = (await settleContractEarly(id, parsed)) as Record<string, unknown>;
+    const whatsapp =
+      !data?.idempotent_replay && typeof data?.payment_id === "string"
+        ? await tryAutoSendPaymentWhatsApp(data.payment_id, parsed.receivedByEmployeeId)
+        : null;
+    return NextResponse.json({ data: { ...data, whatsapp } });
   } catch (error) {
     return handleApiError(error);
   }
