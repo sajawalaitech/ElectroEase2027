@@ -1,8 +1,10 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f4f6f8;
+  --background: #f1f5f9;
   --foreground: #0f172a;
+  --navy: #0b192c;
+  --royal: #1d4ed8;
 }
 
 html,
@@ -14,4 +16,17 @@ body {
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+  }
+  main {
+    padding: 0 !important;
+    max-width: 100% !important;
+  }
 }

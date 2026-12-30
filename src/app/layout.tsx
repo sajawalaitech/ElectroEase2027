@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { AppShell } from "@/components/AppShell";
+import { ToastProvider } from "@/components/Toast";
 
 export const metadata: Metadata = {
-  title: "ElectroEase ERP — Installment Engine",
+  title: "NA Electronics — Installment Management ERP",
   description:
-    "Fixed-price PKR installment financing engine, payment allocation, accounting reconciliation, and PDF contract generation for ElectroEase ERP.",
+    "Complete web-based Installment Management ERP for NA Electronics: customers, schedules, overdue monitoring, WhatsApp reminders, stock, expenses, and yearly financial statements.",
 };
 
 export default function RootLayout({
@@ -16,7 +17,9 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className="antialiased">
-        <AppShell>{children}</AppShell>
+        <ToastProvider>
+          <AppShell>{children}</AppShell>
+        </ToastProvider>
       </body>
     </html>
   );
