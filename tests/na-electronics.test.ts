@@ -185,9 +185,10 @@ describe("NA Electronics PostgreSQL End-to-End Workflow (PGlite)", () => {
        VALUES (1, 'Samsung', 'Galaxy A16', '8GB', '256GB', 1, 45000)
        RETURNING id, amount::text, availability`
     );
-    const invId = stockRes.rows[0].id;
-    expect(Number(stockRes.rows[0].amount)).toBe(45000);
-    expect(stockRes.rows[0].availability).toBe("Low Stock");
+    const inv = stockRes.rows[0]!;
+    const invId = inv.id;
+    expect(Number(inv.amount)).toBe(45000);
+    expect(inv.availability).toBe("Low Stock");
 
     // 2. Create customer sale linked to stock (qty -> 0 Out of Stock)
     const createRes = await db.query<{ res: { customer_id: string; sale_id: string } }>(
@@ -210,14 +211,14 @@ describe("NA Electronics PostgreSQL End-to-End Workflow (PGlite)", () => {
         }),
       ]
     );
-    const { customer_id, sale_id } = createRes.rows[0].res;
+    const { customer_id, sale_id } = createRes.rows[0]!.res;
 
     const afterStock = await db.query<{ quantity: number; availability: string }>(
       `SELECT quantity, availability FROM inventory WHERE id = $1`,
       [invId]
     );
-    expect(afterStock.rows[0].quantity).toBe(0);
-    expect(afterStock.rows[0].availability).toBe("Out of Stock");
+    expect(afterStock.rows[0]!.quantity).toBe(0);
+    expect(afterStock.rows[0]!.availability).toBe("Out of Stock");
 
     // 3. Prevent negative stock
     await expect(
@@ -233,29 +234,29 @@ describe("NA Electronics PostgreSQL End-to-End Workflow (PGlite)", () => {
       `SELECT remaining_amount::text, status FROM v_customer_ledger_summary WHERE customer_id = $1`,
       [customer_id]
     );
-    expect(Number(ledger.rows[0].remaining_amount)).toBe(28000);
-    expect(ledger.rows[0].status).toBe("OVERDUE");
+    expect(Number(ledger.rows[0]!.remaining_amount)).toBe(28000);
+    expect(ledger.rows[0]!.status).toBe("OVERDUE");
 
     // 5. Pay remaining balance -> auto PAID!
     const finalPayRes = await db.query<{ res: { payment_id: string } }>(
       `SELECT record_na_payment($1, 28000, '2026-03-10', 'installment', 'jazzcash') AS res`,
       [sale_id]
     );
-    const finalPayId = finalPayRes.rows[0].res.payment_id;
+    const finalPayId = finalPayRes.rows[0]!.res.payment_id;
     ledger = await db.query<{ remaining_amount: string; status: string }>(
       `SELECT remaining_amount::text, status FROM v_customer_ledger_summary WHERE customer_id = $1`,
       [customer_id]
     );
-    expect(Number(ledger.rows[0].remaining_amount)).toBe(0);
-    expect(ledger.rows[0].status).toBe("PAID");
+    expect(Number(ledger.rows[0]!.remaining_amount)).toBe(0);
+    expect(ledger.rows[0]!.status).toBe("PAID");
 
     // 6. Reverse final payment -> restores balance & history preserved
     await db.query(`SELECT reverse_na_payment($1, 'Wrong receipt')`, [finalPayId]);
-    ledger = await db.query<{ remaining_amount: string }>(
+    const ledgerAfterRev = await db.query<{ remaining_amount: string }>(
       `SELECT remaining_amount::text FROM v_customer_ledger_summary WHERE customer_id = $1`,
       [customer_id]
     );
-    expect(Number(ledger.rows[0].remaining_amount)).toBe(28000);
+    expect(Number(ledgerAfterRev.rows[0]!.remaining_amount)).toBe(28000);
 
     // 7. Add expense in 2026 -> yearly statement net_profit = gross_profit (15000) - expenses (5000) = 10000
     const catRes = await db.query<{ id: string }>(
@@ -263,7 +264,7 @@ describe("NA Electronics PostgreSQL End-to-End Workflow (PGlite)", () => {
     );
     await db.query(
       `INSERT INTO expenses (year, month, category_id, amount, remarks) VALUES (2026, 1, $1, 5000, 'Test rent')`,
-      [catRes.rows[0].id]
+      [catRes.rows[0]!.id]
     );
     const stmt = await db.query<{
       gross_profit: string;
@@ -271,10 +272,10 @@ describe("NA Electronics PostgreSQL End-to-End Workflow (PGlite)", () => {
       net_profit: string;
       customer_count: number;
     }>(`SELECT gross_profit::text, expenses::text, net_profit::text, customer_count FROM v_yearly_financial_statement WHERE year = 2026`);
-    expect(Number(stmt.rows[0].gross_profit)).toBe(15000);
-    expect(Number(stmt.rows[0].expenses)).toBe(5000);
-    expect(Number(stmt.rows[0].net_profit)).toBe(10000);
-    expect(stmt.rows[0].customer_count).toBe(1);
+    expect(Number(stmt.rows[0]!.gross_profit)).toBe(15000);
+    expect(Number(stmt.rows[0]!.expenses)).toBe(5000);
+    expect(Number(stmt.rows[0]!.net_profit)).toBe(10000);
+    expect(stmt.rows[0]!.customer_count).toBe(1);
 
     await db.close();
   });

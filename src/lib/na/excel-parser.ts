@@ -104,7 +104,7 @@ export function parseNAWorkbook(
   const duplicateCodeSet = new Set<string>();
   const overpaidSerials: number[] = [];
 
-  if (!custSheetName) {
+  if (!custSheetName || !wb.Sheets[custSheetName]) {
     issues.push({
       sheet: "Customers Data",
       row: 0,
@@ -113,7 +113,7 @@ export function parseNAWorkbook(
       message: 'Required sheet "Customers Data" was not found in the workbook.',
     });
   } else {
-    const ws = wb.Sheets[custSheetName];
+    const ws = wb.Sheets[custSheetName]!;
     const rows = XLSX.utils.sheet_to_json<unknown[]>(ws, {
       header: 1,
       defval: "",
@@ -300,7 +300,7 @@ export function parseNAWorkbook(
         });
       }
 
-      const effectiveOur = ourPrice ?? sellingPrice;
+      const effectiveOur = ourPrice ?? 0;
       const excelProfit =
         deliveryStatus === "cancelled" ? 0 : effectiveOur - marketPrice - discount;
 
@@ -351,8 +351,8 @@ export function parseNAWorkbook(
   const expSheetName = wb.SheetNames.find(
     (n) => n.trim().toLowerCase() === "expenses"
   );
-  if (expSheetName) {
-    const ws = wb.Sheets[expSheetName];
+  if (expSheetName && wb.Sheets[expSheetName]) {
+    const ws = wb.Sheets[expSheetName]!;
     const rows = XLSX.utils.sheet_to_json<unknown[]>(ws, {
       header: 1,
       defval: "",
@@ -404,8 +404,8 @@ export function parseNAWorkbook(
   const stockSheetName = wb.SheetNames.find(
     (n) => n.trim().toLowerCase() === "stock"
   );
-  if (stockSheetName) {
-    const ws = wb.Sheets[stockSheetName];
+  if (stockSheetName && wb.Sheets[stockSheetName]) {
+    const ws = wb.Sheets[stockSheetName]!;
     const rows = XLSX.utils.sheet_to_json<unknown[]>(ws, {
       header: 1,
       defval: "",
@@ -445,7 +445,7 @@ export function parseNAWorkbook(
 
   for (const c of customers) {
     statusCounts[c.excelStatus] = (statusCounts[c.excelStatus] || 0) + 1;
-    totalSalesAmount += c.ourPrice ?? c.sellingPrice;
+    totalSalesAmount += c.ourPrice ?? 0;
     totalMarketCost += c.marketPrice;
     totalGrossProfit += c.excelProfit;
     totalRecovered += c.excelTotalRecovered;

@@ -47,7 +47,7 @@ export async function buildTablePdfBytes(params: {
       .replace(/[^\x20-\x7E]/g, " ")
       .trim();
 
-  const truncateToFit = (text: string, maxWidth: number, size: number, isBold = false) => {
+  const truncateToFit = (text: unknown, maxWidth: number, size: number, isBold = false) => {
     const f = isBold ? bold : font;
     let t = sanitize(text);
     if (f.widthOfTextAtSize(t, size) <= maxWidth) return t;

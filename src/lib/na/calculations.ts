@@ -323,9 +323,9 @@ export function evaluateInstallmentAccount(
     input.startingMonth <= 12 &&
     numInst > 0
   ) {
-    const [pY, pM] = input.purchaseDate.split("-").map(Number);
+    const [pY = 2025, pM = 1] = input.purchaseDate.split("-").map(Number);
     const asOfStr = input.asOfDate || getTodayPKT();
-    const [aY, aM, aD] = asOfStr.split("-").map(Number);
+    const [aY = 2025, aM = 1, aD = 1] = asOfStr.split("-").map(Number);
     const firstDueYear =
       input.startingYear ?? pY + (input.startingMonth < pM ? 1 : 0);
     const dueDay = input.dueDay ?? 10;
@@ -414,7 +414,7 @@ export function generateSchedulePreview(params: {
     monthlyInstallment = 0,
     monthlyInstallmentSpec,
   } = params;
-  const [pY, pM] = purchaseDate.split("-").map(Number);
+  const [pY = 2025, pM = 1] = purchaseDate.split("-").map(Number);
   const startYear =
     params.startingYear ?? pY + (startingMonth < pM ? 1 : 0);
   const result: Array<{ installmentNumber: number; dueDate: string; amountDue: number }> = [];

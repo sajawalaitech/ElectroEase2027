@@ -305,7 +305,7 @@ export default function CustomerProfilePage() {
         <div className="rounded-2xl bg-white border border-blue-200 p-5 space-y-4 no-print">
           <h3 className="text-sm font-bold text-[#0b192c]">Edit Customer &amp; Sale Details</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-            {[
+            {([
               ["full_name", "Customer Name"],
               ["contact_raw", "Contact Number"],
               ["product_name", "Product Name"],
@@ -318,7 +318,7 @@ export default function CustomerProfilePage() {
               ["cheque_taken", "Cheque Taken"],
               ["box_taken", "Box Taken"],
               ["remarks", "Remarks"],
-            ].map(([key, label]) => (
+            ] as const).map(([key, label]) => (
               <div key={key}>
                 <label className="block font-semibold text-slate-600 mb-1">{label}</label>
                 <input
